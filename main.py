@@ -77,6 +77,8 @@ def app() -> str:
             rsi = get_rsi(ticker)
             if rsi == "?":
                 exit_msg += f"RSI not found for {ticker}\n"
+            else:
+                rsi = rsi.replace(".", ",")
 
             result.append({"ticker": ticker, "rsi": rsi})
 
