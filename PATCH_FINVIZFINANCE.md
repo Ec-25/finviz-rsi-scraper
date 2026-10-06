@@ -1,5 +1,7 @@
 # PATCH_FINVIZFINANCE.md
 
+FIXED on finvizfinance==1.5.0 package.
+
 ## Temporary patch for `finvizfinance`
 
 ### Affected version
