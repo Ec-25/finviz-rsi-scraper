@@ -1,14 +1,18 @@
 # Author: ec25
-# Date: 2026-06-26
+# Date: 2026-10-06
 # Description: Script to process and save the RSI of the received tickers as CSV
-# Version: 0.3
+# Version: 0.5
 # Licence: MIT
 
+import argparse
 import csv
+import subprocess
 from time import sleep
 from datetime import datetime
 from os import path as os_path
-from finvizfinance.quote import finvizfinance
+from importlib import import_module
+
+from finviz_package import add_package_arguments, configure_package
 
 
 def get_rsi(ticker: str) -> str:
@@ -16,7 +20,8 @@ def get_rsi(ticker: str) -> str:
     if ticker == "":
         raise Exception("Ticker is empty")
     try:
-        stock = finvizfinance(ticker)
+        stock_factory = getattr(import_module("finvizfinance.quote"), "finvizfinance")
+        stock = stock_factory(ticker)
         data = stock.ticker_fundament()
         # Temporary workaround for finvizfinance bug.
         # Remove once PR #155 is merged.
@@ -92,6 +97,25 @@ def app() -> str:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Finviz RSI Scraper")
+    add_package_arguments(parser)
+    arguments = parser.parse_args()
+
+    try:
+        configure_package(
+            install_latest=arguments.last_package,
+            package_version=arguments.package_ver,
+            package_path=arguments.package_path,
+        )
+    except subprocess.CalledProcessError as error:
+        parser.exit(
+            error.returncode,
+            f"Error installing finvizfinance: pip exited with status "
+            f"{error.returncode}.\n",
+        )
+    except (OSError, RuntimeError, ValueError) as error:
+        parser.exit(1, f"Error configuring finvizfinance: {error}\n")
+
     info = app()
     print(info)
     input("Press Enter to exit...")

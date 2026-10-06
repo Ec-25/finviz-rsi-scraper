@@ -23,15 +23,38 @@ pip install -r requirements.txt
 
 ## Important
 
-The current version of `finvizfinance` is incompatible with the latest Finviz website layout.
+The pinned `finvizfinance` version may become incompatible when Finviz changes its website.
+The application can install a newer release into the current user's application data folder
+without changing the packaged executable or the project's Python environment.
 
-Before running the script, apply the temporary patch described in:
+For example, with Python:
 
-```text
-PATCH_FINVIZFINANCE.md
+```bash
+python main.py --last-package
+python main.py --package-ver=1.6.0
 ```
 
-This patch can be removed once the upstream fix is released.
+With the packaged Windows executable, use the same options:
+
+```text
+app.exe --last-package
+app.exe --package-ver=1.6.0
+```
+
+The selected release is saved for later launches and is used by the scraper immediately.
+Updating requires Python and pip to be available on `PATH` when running the packaged
+executable. To use a copy of `finvizfinance` that is already installed or downloaded, pass
+the directory containing the `finvizfinance` package:
+
+```text
+app.exe --package-path="C:\path\to\site-packages"
+```
+
+The path can also point directly to the `finvizfinance` package folder.
+`--package-path` applies to that launch only; it does not replace the saved package choice.
+Package options are mutually exclusive. With no package option, the application uses the
+saved release if one was installed, otherwise it uses the package available in its Python
+environment.
 
 ## Input
 
