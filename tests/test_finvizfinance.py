@@ -1,7 +1,11 @@
-from finvizfinance.quote import finvizfinance
+def main() -> None:
+    from finvizfinance.quote import finvizfinance
 
-stock = finvizfinance("tsla")
+    stock = finvizfinance("tsla")
+    fundament = stock.ticker_fundament()
 
-fundament = stock.ticker_fundament()
+    print(fundament)
 
-print(fundament)
+
+if __name__ == "__main__":
+    main()

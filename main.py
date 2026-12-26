@@ -7,6 +7,7 @@
 import argparse
 import csv
 import subprocess
+import sys
 from time import sleep
 from datetime import datetime
 from os import path as os_path
@@ -96,10 +97,22 @@ def app() -> str:
     return exit_msg
 
 
-if __name__ == "__main__":
+def _pause_before_exit() -> None:
+    try:
+        input("Press Enter to exit...")
+    except EOFError:
+        pass
+
+
+def run_cli() -> int:
     parser = argparse.ArgumentParser(description="Finviz RSI Scraper")
     add_package_arguments(parser)
-    arguments = parser.parse_args()
+    try:
+        arguments = parser.parse_args()
+    except SystemExit as error:
+        if error.code:
+            _pause_before_exit()
+        raise
 
     try:
         configure_package(
@@ -108,14 +121,21 @@ if __name__ == "__main__":
             package_path=arguments.package_path,
         )
     except subprocess.CalledProcessError as error:
-        parser.exit(
-            error.returncode,
+        print(
             f"Error installing finvizfinance: pip exited with status "
-            f"{error.returncode}.\n",
+            f"{error.returncode}."
         )
+        _pause_before_exit()
+        return error.returncode or 1
     except (OSError, RuntimeError, ValueError) as error:
-        parser.exit(1, f"Error configuring finvizfinance: {error}\n")
+        print(f"Error configuring finvizfinance: {error}")
+        _pause_before_exit()
+        return 1
 
-    info = app()
-    print(info)
-    input("Press Enter to exit...")
+    print(app())
+    _pause_before_exit()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(run_cli())
